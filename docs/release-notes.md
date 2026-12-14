@@ -1,3 +1,11 @@
+SyncMacPro 1.9.0 — les disques externes dans Connexions.
+
+**Nouveauté (1.9.0)**
+- Connexions a une section « Disques externes » : chaque disque, branché ou non, son format, sa place libre et les tâches qui l'utilisent. Les disques déjà utilisés par une tâche y sont d'office.
+- « Ajouter un disque » propose les disques externes branchés : SyncMacPro le retient par l'identifiant de son volume (un disque renommé reste reconnu), même une fois débranché.
+- « Retirer » le fait oublier à SyncMacPro, sans rien effacer sur le disque ; refusé tant qu'une tâche l'utilise (les tâches concernées sont nommées).
+- Dans l'éditeur, la destination peut être un « Disque externe » connu, même débranché : la sauvegarde partira à son branchement.
+
 SyncMacPro 1.8.15 — les doublons du Drive signalés.
 
 **Amélioration (1.8.15)**

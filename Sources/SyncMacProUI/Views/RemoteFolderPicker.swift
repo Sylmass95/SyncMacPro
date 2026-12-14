@@ -8,6 +8,8 @@ struct RemoteContext {
     var browse: (String, String) async -> FolderListing
     /// Agent injoignable : on ne propose pas d'ajouter une connexion.
     var offline = false
+    /// 1.9.0 : disques externes connus, proposés comme destination même débranchés.
+    var drives: [DriveEntry] = []
 
     static let none = RemoteContext(remotes: [], onAdd: {}, browse: { _, _ in .loaded([]) })
 }

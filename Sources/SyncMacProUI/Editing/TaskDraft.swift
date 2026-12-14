@@ -119,6 +119,12 @@ public struct RemovableDraft: Equatable, Sendable {
         relativePath = volume.relativePath(of: path)
     }
 
+    init(uuid: String, name: String) {
+        volumeUUID = uuid
+        volumeName = name
+        relativePath = ""
+    }
+
     public init(_ drive: RemovableDrive) {
         linked = true
         volumeUUID = drive.volumeUUID
@@ -280,10 +286,29 @@ public struct TaskDraft: Equatable, Sendable {
     public mutating func refreshRemovable(adopting: Bool = true, lookup: (String) -> VolumeInfo? = VolumeLookup.info(forPath:)) {
         let path = (destination.path.trimmingCharacters(in: .whitespaces) as NSString).expandingTildeInPath
         guard destination.kind == .folder, !path.isEmpty else { removable = nil; return }
-        guard let volume = Self.volume(containing: path, lookup: lookup) else { return }
+        guard let volume = Self.volume(containing: path, lookup: lookup) else {
+            // 1.9.0 : disque choisi débranché : le dossier tapé sous /Volumes/<disque> donne le chemin sur le disque.
+            if let name = removable?.volumeName {
+                let root = "/Volumes/\(name)"
+                if path == root || path.hasPrefix(root + "/") {
+                    removable?.relativePath = String(path.dropFirst(root.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                }
+            }
+            return
+        }
         if !adopting, removable?.linked == true { return }
         guard volume.isRemovable else { removable = nil; return }
         if removable == nil { removable = RemovableDraft(volume: volume, path: path) } else { removable?.adopt(volume, path: path) }
+    }
+
+    /// 1.9.0 : destination sur un disque connu, branché ou non ; la sauvegarde part à son branchement.
+    public mutating func chooseDrive(_ drive: DriveEntry) {
+        destination = SideDraft(kind: .folder, path: drive.mounted?.rootPath ?? "/Volumes/\(drive.name)")
+        var chosen = removable?.volumeUUID == drive.uuid ? removable! : RemovableDraft(uuid: drive.uuid, name: drive.name)
+        chosen.linked = true
+        chosen.volumeName = drive.name
+        chosen.relativePath = ""
+        removable = chosen
     }
 
     /// Ce qui distingue deux exécutions : la tâche sans son nom (un renommage ne périme pas une simulation).
