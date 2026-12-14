@@ -1,3 +1,8 @@
+SyncMacPro 1.8.16 — la barre de menus à l'heure.
+
+**Correction (1.8.16)**
+- La barre de menus et la miniature calculaient leurs durées avec l'heure du lancement de l'app : après des jours sans relancer SyncMacPro, un disque débranché depuis 4 jours y était « débranché depuis 1 min », et les prochaines exécutions pouvaient être mal datées. Elles se remettent maintenant à l'heure toutes les 30 secondes, comme le tableau de bord.
+
 SyncMacPro 1.8.15 — les doublons du Drive signalés.
 
 **Amélioration (1.8.15)**

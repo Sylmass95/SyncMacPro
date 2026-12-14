@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   dmg:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +41,7 @@ jobs:
     # Uniquement quand une étiquette vX.Y.Z est poussée (jamais sur une PR ni un lancement manuel).
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     # macOS : les outils de Sparkle (signature du flux de mise à jour) sont des programmes macOS.
-    runs-on: macos-14
+    runs-on: macos-15
     permissions:
       contents: write
     steps:
