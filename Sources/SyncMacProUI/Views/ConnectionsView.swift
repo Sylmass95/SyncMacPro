@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import SyncKit
 
@@ -98,6 +99,7 @@ struct ConnectionsView: View {
     @State private var wizard: WizardModel?
     @State private var deleting: RemoteInfo?
     @State private var refusal: String?
+    var drives: DriveLibrary = .shared
 
     private var offline: Bool { model.connection != .connected }
 
@@ -116,6 +118,17 @@ struct ConnectionsView: View {
             )
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // 1.9.0 : les disques externes, à côté des services en ligne.
+            DrivesSection(
+                entries: drives.entries, addable: drives.addable, localizer: localizer,
+                onAdd: { drives.add($0) },
+                onRemove: { entry in
+                    let blocking = drives.remove(uuid: entry.uuid, tasks: Array(model.tasks.values))
+                    if !blocking.isEmpty { refusal = localizer.format("drives.remove.blocked", entry.name, blocking.joined(separator: ", ")) }
+                }
+            )
+            .padding([.horizontal, .bottom], 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(localizer.text("sidebar.connections"))
         .toolbar {
@@ -125,6 +138,14 @@ struct ConnectionsView: View {
             .disabled(offline)
         }
         .task { await model.reloadRemotes() }
+        .onAppear { drives.refresh(tasks: Array(model.tasks.values)) }
+        .onChange(of: model.tasks) { _, tasks in drives.refresh(tasks: Array(tasks.values)) }
+        // Disque branché, débranché ou renommé pendant que l'écran est ouvert.
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)
+            .merge(with: NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification),
+                   NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didRenameVolumeNotification))) { _ in
+            drives.refresh(tasks: Array(model.tasks.values))
+        }
         .sheet(item: Binding(get: { wizard.map(WizardSession.init) }, set: { if $0 == nil { wizard = nil } })) { session in
             ConnectionWizardView(wizard: session.wizard, localizer: localizer) {
                 wizard = nil

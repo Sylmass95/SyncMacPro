@@ -53,7 +53,8 @@ public struct TaskEditorView: View {
                             wizard = WizardModel(model: model, localizer: localizer)
                         },
                         browse: { remote, path in await model.remoteFolders(remote: remote, path: path) },
-                        offline: offline
+                        offline: offline,
+                        drives: DriveLibrary.shared.entries
                     )
                 )
                 .padding(20)
@@ -76,7 +77,10 @@ public struct TaskEditorView: View {
         // Fermer l'éditeur (Annuler, Échap, enregistrement) arrête la simulation en cours.
         .onDisappear { cancelRunningSimulation() }
         // Destination sur un disque externe : la section « Disque amovible » est proposée (étape Planification).
-        .onAppear { draft.refreshRemovable(adopting: false) }
+        .onAppear {
+            draft.refreshRemovable(adopting: false)
+            DriveLibrary.shared.refresh(tasks: Array(model.tasks.values))
+        }
         .onChange(of: draft.destination) { _, _ in draft.refreshRemovable() }
         .task { await model.reloadRemotes() }
         .sheet(item: Binding(get: { wizard.map(WizardSession.init) }, set: { if $0 == nil { wizard = nil } })) { session in

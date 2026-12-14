@@ -48,7 +48,8 @@ struct EndpointsStepView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             SideEditor(title: localizer.text("editor.source"), side: $draft.source, localizer: localizer, remotes: remotes)
-            SideEditor(title: localizer.text("editor.destination"), side: $draft.destination, localizer: localizer, remotes: remotes)
+            SideEditor(title: localizer.text("editor.destination"), side: $draft.destination, localizer: localizer, remotes: remotes,
+                       onChooseDrive: { draft.chooseDrive($0) })
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -60,6 +61,8 @@ struct SideEditor: View {
     @Binding var side: SideDraft
     let localizer: Localizer
     var remotes: RemoteContext = .none
+    /// Destination seulement : choisir un disque externe connu (1.9.0).
+    var onChooseDrive: ((DriveEntry) -> Void)?
     @State private var browsing = false
 
     var body: some View {
@@ -77,6 +80,19 @@ struct SideEditor: View {
                     TextField(localizer.text("editor.path"), text: $side.path).textFieldStyle(.roundedBorder)
                     Button(localizer.text("editor.choose")) {
                         if let path = FolderPicker.choose() { side.path = path }
+                    }
+                    if let onChooseDrive {
+                        Menu {
+                            if remotes.drives.isEmpty { Text(localizer.text("editor.drive.choose.none")) }
+                            ForEach(remotes.drives) { drive in
+                                Button(drive.mounted == nil ? localizer.format("editor.drive.choose.unplugged", drive.name) : drive.name) {
+                                    onChooseDrive(drive)
+                                }
+                            }
+                        } label: {
+                            Label(localizer.text("editor.drive.choose"), systemImage: "externaldrive")
+                        }
+                        .fixedSize()
                     }
                 }
             } else {
