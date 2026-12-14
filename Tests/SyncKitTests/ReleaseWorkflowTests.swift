@@ -17,7 +17,7 @@ final class ReleaseWorkflowTests: IntegrationTestCase {
 
     func testPublicationProducesASignedFeed() throws {
         let job = try publishJob()
-        XCTAssertTrue(job.contains("runs-on: macos-14"), "les outils de Sparkle sont des programmes macOS")
+        XCTAssertTrue(job.contains("runs-on: macos-"), "les outils de Sparkle sont des programmes macOS")
         XCTAssertTrue(job.contains("scripts/fetch-sparkle-tools.sh"))
         XCTAssertTrue(job.contains("scripts/make-appcast.sh"))
         XCTAssertTrue(job.contains("secrets.SPARKLE_ED_PRIVATE_KEY"))

@@ -39,7 +39,12 @@ struct MiniBody: View {
     let onExpand: () -> Void
 
     var body: some View {
-        let text = CardText(localizer: localizer)
+        TimelineView(.periodic(from: .now, by: LiveClock.refresh)) { context in
+            content(text: LiveClock.text(localizer: localizer, at: context.date))
+        }
+    }
+
+    @ViewBuilder private func content(text: CardText) -> some View {
         // Transferts en cours, puis disques qui demandent un geste (sauvegarde en pause, disque à éjecter).
         let ids = MiniView.runningIDs(model.status) + DrivePresentation.attentionIDs(status: model.status, tasks: model.tasks)
         let infos = (model.status?.tasks ?? []).filter { ids.contains($0.id) }

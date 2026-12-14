@@ -5,6 +5,10 @@ SyncMacPro 1.9.0 — les disques externes dans Connexions.
 - « Ajouter un disque » propose les disques externes branchés : SyncMacPro le retient par l'identifiant de son volume (un disque renommé reste reconnu), même une fois débranché.
 - « Retirer » le fait oublier à SyncMacPro, sans rien effacer sur le disque ; refusé tant qu'une tâche l'utilise (les tâches concernées sont nommées).
 - Dans l'éditeur, la destination peut être un « Disque externe » connu, même débranché : la sauvegarde partira à son branchement.
+SyncMacPro 1.8.16 — la barre de menus à l'heure.
+
+**Correction (1.8.16)**
+- La barre de menus et la miniature calculaient leurs durées avec l'heure du lancement de l'app : après des jours sans relancer SyncMacPro, un disque débranché depuis 4 jours y était « débranché depuis 1 min », et les prochaines exécutions pouvaient être mal datées. Elles se remettent maintenant à l'heure toutes les 30 secondes, comme le tableau de bord.
 
 SyncMacPro 1.8.15 — les doublons du Drive signalés.
 
