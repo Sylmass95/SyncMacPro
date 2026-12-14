@@ -10,8 +10,15 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Installer rsync 3 et rclone
-        run: brew install rsync rclone
+      # Les tests utilisent le rsync et le rclone livrés avec l'app (versions de scripts/vendor.lock), pas ceux de
+      # Homebrew : rsync 3.5.2 y compte autrement les fichiers copiés.
+      - name: Cache des archives vérifiées
+        uses: actions/cache@v4
+        with:
+          path: .build/vendor/src
+          key: vendor-${{ hashFiles('scripts/vendor.lock', 'scripts/fetch-vendor.sh') }}
+      - name: rsync et rclone embarqués
+        run: scripts/fetch-vendor.sh .build/vendor
       - name: Scripts (syntaxe)
         run: for script in scripts/*.sh; do bash -n "$script"; done
       - name: Outils de Sparkle (tests du flux de mise à jour)
@@ -21,4 +28,5 @@ jobs:
       - name: Tests
         run: swift test
         env:
-          SYNCMACPRO_RSYNC: /opt/homebrew/bin/rsync
+          SYNCMACPRO_RSYNC: ${{ github.workspace }}/.build/vendor/bin/rsync
+          SYNCMACPRO_RCLONE: ${{ github.workspace }}/.build/vendor/bin/rclone
