@@ -167,8 +167,8 @@ private struct MenuBarContent: View {
     let localizer: Localizer
 
     var body: some View {
-        MenuBarPanel(
-            model: model, text: CardText(localizer: localizer),
+        LiveMenuBarPanel(
+            model: model, localizer: localizer,
             onOpen: {
                 let open = openWindow
                 DockPresence.shared.reveal { open(id: "main") }
